@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace FinancialCrm.WebApi.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class BanksController : ControllerBase
@@ -52,7 +53,7 @@ namespace FinancialCrm.WebApi.Controllers
                     Last5Processes = last5Processes
                 };
 
-                return Ok(result); 
+                return Ok(result);
             }
         }
     }
