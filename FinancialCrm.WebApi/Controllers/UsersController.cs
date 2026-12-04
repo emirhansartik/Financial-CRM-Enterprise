@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using FinancialCrm.DataAccess;
+﻿using FinancialCrm.DataAccess;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 
 namespace FinancialCrm.WebApi.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
     {
-        // 1. TÜM KULLANICILARI LİSTELE (GET)
+        // 1. TÜM KULLANICILARI LİSTELE (GET) - Şifreler gizli, Roller görünür
         [HttpGet]
         public IActionResult GetUserList()
         {
@@ -19,7 +21,8 @@ namespace FinancialCrm.WebApi.Controllers
                     {
                         x.UserId,
                         x.Username,
-                        x.Password
+                        Password = "********", // Ağ üzerinden şifre/hash sızıntısını önler
+                        x.Role
                     })
                     .ToList();
 
@@ -27,12 +30,18 @@ namespace FinancialCrm.WebApi.Controllers
             }
         }
 
-        // 2. YENİ KULLANICI EKLE (POST)
+        // 2. YENİ KULLANICI EKLE (POST) - Şifre BCrypt ile hash'lenir
         [HttpPost]
         public IActionResult CreateUser(Users user)
         {
             using (var db = new FinancialCrmDbEntities1())
             {
+                user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
+                if (string.IsNullOrEmpty(user.Role))
+                {
+                    user.Role = "User";
+                }
+
                 db.Users.Add(user);
                 db.SaveChanges();
                 return Ok("Kullanıcı başarıyla eklendi.");
@@ -52,7 +61,17 @@ namespace FinancialCrm.WebApi.Controllers
                 }
 
                 existingUser.Username = user.Username;
-                existingUser.Password = user.Password;
+
+                // Şifre maskeli ("********") veya boş gelmediyse yeni şifreyi hash'le
+                if (!string.IsNullOrEmpty(user.Password) && user.Password != "********")
+                {
+                    existingUser.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
+                }
+
+                if (!string.IsNullOrEmpty(user.Role))
+                {
+                    existingUser.Role = user.Role;
+                }
 
                 db.SaveChanges();
                 return Ok("Kullanıcı bilgileri başarıyla güncellendi.");

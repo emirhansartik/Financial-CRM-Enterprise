@@ -17,21 +17,44 @@ namespace FinancialCrm.WebApi.Controllers
         {
             using (var db = new FinancialCrmDbEntities1())
             {
-                // Veritabanındaki Users tablosundan eşleşme arıyoruz
-                var loginUser = db.Users.FirstOrDefault(x => x.Username == user.Username && x.Password == user.Password);
+                var loginUser = db.Users.FirstOrDefault(x => x.Username == user.Username);
 
-                if (loginUser != null)
+                if (loginUser == null)
+                    return Unauthorized("Kullanıcı adı veya şifre hatalı");
+
+                bool isPasswordValid = false;
+
+                if (!string.IsNullOrEmpty(loginUser.Password) && loginUser.Password.StartsWith("$2"))
                 {
-                    var token = GenerateJwtToken(loginUser.Username);
-                    return Ok(new { message = "Giriş Başarılı", token = token });
+                    // Şifre BCrypt ile hash'lenmişse doğrula
+                    isPasswordValid = BCrypt.Net.BCrypt.Verify(user.Password, loginUser.Password);
+                }
+                else if (loginUser.Password == user.Password)
+                {
+                    // Eski plain-text şifreyle ilk girişte doğrula ve DB'de otomatik BCrypt'e çevir
+                    isPasswordValid = true;
+                    loginUser.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
+                    db.SaveChanges();
                 }
 
-                // Eşleşme yoksa 401 Unauthorized (Yetkisiz) kodu döner
+                if (isPasswordValid)
+                {
+                    var userRole = string.IsNullOrEmpty(loginUser.Role) ? "User" : loginUser.Role;
+                    var token = GenerateJwtToken(loginUser.Username, userRole);
+
+                    return Ok(new
+                    {
+                        message = "Giriş Başarılı",
+                        token = token,
+                        role = userRole
+                    });
+                }
+
                 return Unauthorized("Kullanıcı adı veya şifre hatalı");
             }
         }
 
-        private string GenerateJwtToken(string username)
+        private string GenerateJwtToken(string username, string role)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("FinancialCrmEnterprise_2026_SuperSecret_JwtKey!"));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -39,6 +62,7 @@ namespace FinancialCrm.WebApi.Controllers
             var claims = new[]
             {
                 new Claim(ClaimTypes.Name, username),
+                new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
