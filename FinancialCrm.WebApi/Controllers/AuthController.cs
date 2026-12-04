@@ -39,7 +39,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 if (isPasswordValid)
                 {
-                    var userRole = string.IsNullOrEmpty(loginUser.Role) ? "User" : loginUser.Role;
+                    var userRole = string.IsNullOrEmpty(loginUser.Role) ? "User" : loginUser.Role   ;
                     var token = GenerateJwtToken(loginUser.Username, userRole);
 
                     return Ok(new

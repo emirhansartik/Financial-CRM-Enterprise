@@ -29,7 +29,7 @@ namespace FinancialCrm.UI
 
         private async void btnCategoryList_Click(object sender, EventArgs e)
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 // 1. API sunucumuza istek atıyoruz
                 var responseMessage = await client.GetAsync($"{ApiConfig.BaseUrl}/api/Categories");
@@ -56,7 +56,7 @@ namespace FinancialCrm.UI
             var json = JsonConvert.SerializeObject(new CategoryResultDto { CategoryName = categoryName });
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.PostAsync($"{ApiConfig.BaseUrl}/api/Categories", content);
                 if (response.IsSuccessStatusCode)
@@ -72,7 +72,7 @@ namespace FinancialCrm.UI
         {
             var id = txtCategoriesId.Text;
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.DeleteAsync($"{ApiConfig.BaseUrl}/api/Categories/{id}");
                 if (response.IsSuccessStatusCode)
@@ -92,7 +92,7 @@ namespace FinancialCrm.UI
             var json = JsonConvert.SerializeObject(new CategoryResultDto { CategoryId = id, CategoryName = categoryName });
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.PutAsync($"{ApiConfig.BaseUrl}/api/Categories", content);
                 if (response.IsSuccessStatusCode)

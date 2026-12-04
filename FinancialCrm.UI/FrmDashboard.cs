@@ -38,7 +38,7 @@ namespace FinancialCrm.UI
         // Timer Kısmı ve api'dan veri çekme kısmı 
         private async void timer1_Tick(object sender, EventArgs e)
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 //  ÜSTTEKİ 3 KARTIN DOLDURULMASI 
                 var responseStats = await client.GetAsync($"{ApiConfig.BaseUrl}/api/Statistics");

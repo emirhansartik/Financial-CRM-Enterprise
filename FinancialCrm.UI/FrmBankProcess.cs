@@ -19,7 +19,7 @@ namespace FinancialCrm.UI
         // 1. Banka Hareketlerini Tabloya Yükleyen Ortak Metot
         private async Task LoadBankProcessesAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.GetAsync(apiUrl);
                 if (response.IsSuccessStatusCode)
@@ -34,7 +34,7 @@ namespace FinancialCrm.UI
         // 2. Bankaları combobox'a Yükleyen Meto
         private async Task LoadBanksComboBoxAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.GetAsync($"{apiUrl}/GetBanks");
                 if (response.IsSuccessStatusCode)
@@ -70,7 +70,7 @@ namespace FinancialCrm.UI
                 BankId = Convert.ToInt32(cmbBankOption.SelectedValue)
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(newProcess);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
@@ -88,7 +88,7 @@ namespace FinancialCrm.UI
         {
             int id = int.Parse(txtBankProcessId.Text);
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.DeleteAsync($"{apiUrl}/{id}");
                 if (response.IsSuccessStatusCode)
@@ -116,7 +116,7 @@ namespace FinancialCrm.UI
                 BankId = Convert.ToInt32(cmbBankOption.SelectedValue)
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(updatedProcess);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");

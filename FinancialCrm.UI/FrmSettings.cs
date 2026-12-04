@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ namespace FinancialCrm.UI
     public partial class FrmSettings : Form
     {
         private readonly string apiUrl = $"{ApiConfig.BaseUrl}/api/Users";
+
         public FrmSettings()
         {
             InitializeComponent();
@@ -19,7 +21,7 @@ namespace FinancialCrm.UI
         // Ortak Kullanıcı Listeleme Metodu
         private async Task LoadUsersAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.GetAsync(apiUrl);
                 if (response.IsSuccessStatusCode)
@@ -27,6 +29,18 @@ namespace FinancialCrm.UI
                     var jsonData = await response.Content.ReadAsStringAsync();
                     var values = JsonConvert.DeserializeObject<List<UserDto>>(jsonData);
                     dataGridView1.DataSource = values;
+                }
+                else if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show(
+                        "Kullanıcı yönetimi ekranına yalnızca 'Admin' yetkisine sahip hesaplar erişebilir!",
+                        "Yetkisiz Erişim (403 Forbidden)",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    btnCreateUser.Enabled = false;
+                    btnUpdateUser.Enabled = false;
+                    btnRemoveUser.Enabled = false;
                 }
             }
         }
@@ -46,10 +60,11 @@ namespace FinancialCrm.UI
             var newUser = new UserDto
             {
                 Username = txtUserName.Text,
-                Password = txtUserPassword.Text
+                Password = txtUserPassword.Text,
+                Role = "User"
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(newUser);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
@@ -59,6 +74,10 @@ namespace FinancialCrm.UI
                 {
                     MessageBox.Show("Yeni kullanıcı başarıyla sisteme eklendi.", "Ayarlar & Kullanıcılar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadUsersAsync();
+                }
+                else if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show("Bu işlem için Admin yetkisi gereklidir!", "Yetkisiz İşlem (403)", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -79,7 +98,7 @@ namespace FinancialCrm.UI
         {
             int id = int.Parse(txtUserId.Text);
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.DeleteAsync($"{apiUrl}/{id}");
                 if (response.IsSuccessStatusCode)
@@ -87,8 +106,13 @@ namespace FinancialCrm.UI
                     MessageBox.Show("Kullanıcı sistemden silindi.", "Ayarlar & Kullanıcılar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadUsersAsync();
                 }
+                else if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show("Bu işlem için Admin yetkisi gereklidir!", "Yetkisiz İşlem (403)", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
+
         // Güncelleme Kısmı
         private async void btnUpdateUser_Click(object sender, EventArgs e)
         {
@@ -99,7 +123,7 @@ namespace FinancialCrm.UI
                 Password = txtUserPassword.Text
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(updatedUser);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
@@ -110,9 +134,12 @@ namespace FinancialCrm.UI
                     MessageBox.Show("Kullanıcı bilgileri ve şifresi başarıyla güncellendi.", "Ayarlar & Kullanıcılar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadUsersAsync();
                 }
+                else if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show("Bu işlem için Admin yetkisi gereklidir!", "Yetkisiz İşlem (403)", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
-        
 
         private void btnExit_Click(object sender, EventArgs e)
         {
@@ -147,10 +174,12 @@ namespace FinancialCrm.UI
             this.Hide();
         }
     }
+
     public class UserDto
     {
         public int UserId { get; set; }
         public string Username { get; set; }
         public string Password { get; set; }
+        public string Role { get; set; }
     }
 }

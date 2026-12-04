@@ -16,7 +16,7 @@ namespace FinancialCrm.UI
 
         private async void FrmBanks_Load(object sender, EventArgs e)
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.GetAsync($"{ApiConfig.BaseUrl}/api/Banks");
                 if (response.IsSuccessStatusCode)

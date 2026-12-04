@@ -18,7 +18,7 @@ namespace FinancialCrm.UI
         // Ortak Listeleme Metodu (Kod tekrarını önlemek için)
         private async Task LoadBillsAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.GetAsync(apiUrl);
                 if (response.IsSuccessStatusCode)
@@ -48,7 +48,7 @@ namespace FinancialCrm.UI
                 BillPeriod = txtBillPeriod.Text
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(newBill);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
@@ -72,7 +72,7 @@ namespace FinancialCrm.UI
         {
             int id = int.Parse(txtBillId.Text);
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var response = await client.DeleteAsync($"{apiUrl}/{id}");
                 if (response.IsSuccessStatusCode)
@@ -93,7 +93,7 @@ namespace FinancialCrm.UI
                 BillPeriod = txtBillPeriod.Text
             };
 
-            using (var client = new HttpClient())
+            using (var client = ApiConfig.GetClient())
             {
                 var jsonContent = JsonConvert.SerializeObject(updatedBill);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
