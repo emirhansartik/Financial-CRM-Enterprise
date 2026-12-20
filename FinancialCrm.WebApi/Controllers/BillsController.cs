@@ -38,6 +38,7 @@ namespace FinancialCrm.WebApi.Controllers
             {
                 db.Bills.Add(bill);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "CREATE", $"{Request.Method} {Request.Path}");
                 return Ok("Ödeme başarıyla eklendi.");
             }
         }
@@ -59,6 +60,7 @@ namespace FinancialCrm.WebApi.Controllers
                 existingBill.BillPeriod = bill.BillPeriod;
 
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "UPDATE", $"{Request.Method} {Request.Path}");
                 return Ok("Ödeme başarıyla güncellendi.");
             }
         }
@@ -77,6 +79,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 db.Bills.Remove(value);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "DELETE", $"{Request.Method} {Request.Path}");
                 return Ok("Ödeme başarıyla silindi.");
             }
         }

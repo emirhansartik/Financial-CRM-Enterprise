@@ -14,6 +14,7 @@
         <EntityTypeShape EntityType="FinancialCrmDbModel.Users" Width="1.5" PointX="5.75" PointY="6.75" IsExpanded="true" />
         <AssociationConnector Association="FinancialCrmDbModel.FK_BankProcesses_Banks1" ManuallyRouted="false" />
         <AssociationConnector Association="FinancialCrmDbModel.FK_Spendings_Categories" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="FinancialCrmDbModel.AuditLogs" Width="1.5" PointX="8.625" PointY="2.375" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

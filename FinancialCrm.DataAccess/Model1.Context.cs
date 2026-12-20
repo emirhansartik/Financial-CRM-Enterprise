@@ -32,5 +32,6 @@ namespace FinancialCrm.DataAccess
         public virtual DbSet<Spendings> Spendings { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<Users> Users { get; set; }
+        public virtual DbSet<AuditLogs> AuditLogs { get; set; }
     }
 }

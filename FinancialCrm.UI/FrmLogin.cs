@@ -38,20 +38,38 @@ namespace FinancialCrm.UI
                     var responseBody = await response.Content.ReadAsStringAsync();
                     var loginResult = JsonConvert.DeserializeObject<LoginResponseDto>(responseBody);
 
-                    // Token ve Rol bilgisini merkezi hafızaya alıyoruz
+                    if (loginResult == null || string.IsNullOrEmpty(loginResult.token))
+                    {
+                        MessageBox.Show($"Sunucudan boş yanıt geldi. Kod: {(int)response.StatusCode}");
+                        return;
+                    }
+
+                    // Token, Refresh Token ve Rol bilgisini merkezi hafızaya alıyoruz
                     ApiConfig.Token = loginResult.token;
+                    ApiConfig.RefreshToken = loginResult.refreshToken;
                     ApiConfig.Role = loginResult.role;
                     ApiConfig.Username = username;
 
-                    // API'dan 200 döndüyse Dashboard formunu aç
+                    // API'den 200 döndüyse Dashboard formunu aç ve 10 sn'lik otomatik yenilemeyi başlat
                     FrmDashboard frm = new FrmDashboard();
                     frm.Show();
-                    this.Hide(); // Login formunu gizle
+                    ApiConfig.StartAutoRefresh(frm);
+                    this.Hide();
+                }
+                else if ((int)response.StatusCode == 429) // Too Many Requests
+                {
+                    MessageBox.Show("Çok fazla giriş denemesi yaptınız! Lütfen 1 dakika bekleyin.",
+                        "Güvenlik Engeli (429)", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) // 401
+                {
+                    MessageBox.Show("Kullanıcı adı veya şifre hatalı!",
+                        "Giriş Başarısız (401)", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else
                 {
-                    // API'den 401 döndüyse hata mesajı verdiriyoruz
-                    MessageBox.Show("Kullanıcı adı veya şifre hatalı!", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Beklenmeyen hata oluştu. Kod: {(int)response.StatusCode}",
+                        "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -70,6 +88,7 @@ namespace FinancialCrm.UI
 
     public class LoginResponseDto
     {
+        public string refreshToken { get; set; }
         public string message { get; set; }
         public string token { get; set; }
         public string role { get; set; }

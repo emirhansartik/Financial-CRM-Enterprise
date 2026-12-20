@@ -69,6 +69,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 db.BankProcesses.Add(newProcess);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "CREATE", $"{Request.Method} {Request.Path}");
                 return Ok("Banka hareketi başarıyla eklendi.");
             }
         }
@@ -92,6 +93,7 @@ namespace FinancialCrm.WebApi.Controllers
                 existingProcess.BankId = dto.BankId;
 
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "UPDATE", $"{Request.Method} {Request.Path}");
                 return Ok("Banka hareketi başarıyla güncellendi.");
             }
         }
@@ -110,6 +112,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 db.BankProcesses.Remove(value);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "DELETE", $"{Request.Method} {Request.Path}");
                 return Ok("Banka hareketi başarıyla silindi.");
             }
         }

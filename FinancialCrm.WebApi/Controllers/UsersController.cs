@@ -44,6 +44,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 db.Users.Add(user);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "CREATE", $"{Request.Method} {Request.Path}");
                 return Ok("Kullanıcı başarıyla eklendi.");
             }
         }
@@ -74,6 +75,7 @@ namespace FinancialCrm.WebApi.Controllers
                 }
 
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "UPDATE", $"{Request.Method} {Request.Path}");
                 return Ok("Kullanıcı bilgileri başarıyla güncellendi.");
             }
         }
@@ -92,6 +94,7 @@ namespace FinancialCrm.WebApi.Controllers
 
                 db.Users.Remove(value);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "DELETE", $"{Request.Method} {Request.Path}");
                 return Ok("Kullanıcı başarıyla silindi.");
             }
         }

@@ -30,6 +30,7 @@ namespace FinancialCrm.WebApi.Controllers
             {
                 db.Categories.Add(category);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "CREATE", $"{Request.Method} {Request.Path}");
                 return Ok("Kategori başarıyla eklendi");
             }
         }
@@ -42,6 +43,7 @@ namespace FinancialCrm.WebApi.Controllers
                 var value = db.Categories.Find(id);
                 db.Categories.Remove(value);
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "DELETE", $"{Request.Method} {Request.Path}");
                 return Ok("Kategori başarıyla silindi");
             }
         }
@@ -54,6 +56,7 @@ namespace FinancialCrm.WebApi.Controllers
                 var value = db.Categories.Find(category.CategoryId);
                 value.CategoryName = category.CategoryName;
                 db.SaveChanges();
+                AuditHelper.Log(User.Identity?.Name, "UPDATE", $"{Request.Method} {Request.Path}");
                 return Ok("Kategori başarıyla güncellendi");
             }
         }
